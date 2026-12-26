@@ -1,0 +1,5 @@
+# Keep local setup notes & OS junk out of the public GitHub Pages repo
+README.md
+supabase-setup.sql
+.DS_Store
+Thumbs.db

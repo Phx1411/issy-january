@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121013" />
+  <meta name="description" content="January 2027 — Issy's Month. A month of curated surprises, shared suggestions, music, and memories." />
+  <title>January — Issy's Month</title>
+
+  <!-- Typography: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body>
+  <!-- Subtle Atmospheric Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--wine"></div>
+    <div class="ambient-orb ambient-orb--gold"></div>
+    <div class="ambient-orb ambient-orb--rose"></div>
+    <div class="ambient-grain"></div>
+  </div>
+
+  <!-- Gentle Christmas Falling Snow Overlay -->
+  <canvas class="snow-canvas" id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main Editorial Container -->
+  <main class="page-shell">
+    <!-- Top-Right Feature Controls: Music & Gallery -->
+    <nav class="top-utility-bar" aria-label="Soundtrack and gallery">
+      <button type="button" class="utility-pill" id="music-toggle-btn" aria-expanded="false" aria-controls="music-drawer">
+        <span class="utility-pill__icon" aria-hidden="true">♫</span>
+        <span class="utility-pill__label" id="music-pill-label">Music</span>
+        <span class="equalizer hidden" id="music-eq" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+      </button>
+
+      <button type="button" class="utility-pill" id="memories-open-btn" aria-haspopup="dialog">
+        <span class="utility-pill__icon" aria-hidden="true">✦</span>
+        <span class="utility-pill__label">Gallery</span>
+        <span class="utility-pill__count hidden" id="memories-count-badge">0</span>
+      </button>
+    </nav>
+
+    <!-- Floating Music Player Drawer (keeps playing while browsing) -->
+    <aside class="music-drawer glass-card hidden" id="music-drawer" aria-label="Music player">
+      <div class="music-drawer__head">
+        <div>
+          <span class="music-drawer__eyebrow">Soundtrack</span>
+          <h2 class="music-drawer__title" id="music-track-title">Our Soundtrack</h2>
+          <p class="music-drawer__artist" id="music-track-artist">Press play while you explore</p>
+        </div>
+        <button type="button" class="icon-close icon-close--sm" id="music-close-btn" aria-label="Minimize music player">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Native Audio Player Controls -->
+      <div id="native-player-wrap">
+        <div class="music-progress-wrap">
+          <span class="music-time" id="music-current-time">0:00</span>
+          <input
+            type="range"
+            class="music-range"
+            id="music-seek-bar"
+            min="0"
+            max="100"
+            value="0"
+            step="0.1"
+            aria-label="Song progress"
+          />
+          <span class="music-time" id="music-duration">0:00</span>
+        </div>
+
+        <div class="music-controls">
+          <button type="button" class="music-ctrl-btn" id="music-prev-btn" aria-label="Previous song">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+            </svg>
+          </button>
+
+          <button type="button" class="music-play-btn" id="music-play-btn" aria-label="Play or pause song">
+            <svg id="icon-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="icon-pause" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 19h4V5H6zm8-14v14h4V5z" />
+            </svg>
+          </button>
+
+          <button type="button" class="music-ctrl-btn" id="music-next-btn" aria-label="Next song">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+            </svg>
+          </button>
+        </div>
+
+        <ul class="music-tracklist" id="music-tracklist" aria-label="Playlist">
+          <!-- Populated dynamically by app.js -->
+        </ul>
+      </div>
+
+      <!-- Optional Spotify Embed Container -->
+      <div class="spotify-embed-wrap hidden" id="spotify-embed-wrap"></div>
+
+      <audio id="bg-audio" preload="metadata"></audio>
+    </aside>
+
+    <!-- Hero Section -->
+    <header class="hero">
+      <div class="hero__eyebrow">
+        <span class="hero__line"></span>
+        <span>January 2027</span>
+        <span class="hero__line"></span>
+      </div>
+
+      <h1 class="hero__title" id="app-title">January — Issy's Month</h1>
+      <p class="hero__subtitle" id="hero-subtitle">
+        A month dedicated to the most important person for sweet Mike, I know I was late, but I always deliver, it's been an amazing time with you gorgeous beautiful incredible Swiss woman, we will have so many things to do, so be prepared!
+      </p>
+
+      <!-- Countdown & Progress Card -->
+      <section class="glass-card hero-panel" aria-label="Birthday countdown and month progress">
+        <div class="countdown-block">
+          <div class="countdown-block__header">
+            <span class="countdown-block__label" id="countdown-label">Counting down to Issy's birthday</span>
+            <span class="countdown-block__crown" aria-hidden="true">👑</span>
+          </div>
+
+          <div class="countdown-grid" id="countdown-grid" role="timer" aria-live="off">
+            <div class="countdown-unit">
+              <span class="countdown-unit__value" id="cd-days">--</span>
+              <span class="countdown-unit__label">Days</span>
+            </div>
+            <span class="countdown-sep" aria-hidden="true">:</span>
+            <div class="countdown-unit">
+              <span class="countdown-unit__value" id="cd-hours">--</span>
+              <span class="countdown-unit__label">Hours</span>
+            </div>
+            <span class="countdown-sep" aria-hidden="true">:</span>
+            <div class="countdown-unit">
+              <span class="countdown-unit__value" id="cd-minutes">--</span>
+              <span class="countdown-unit__label">Min</span>
+            </div>
+            <span class="countdown-sep" aria-hidden="true">:</span>
+            <div class="countdown-unit">
+              <span class="countdown-unit__value" id="cd-seconds">--</span>
+              <span class="countdown-unit__label">Sec</span>
+            </div>
+          </div>
+
+          <div class="countdown-celebrate hidden" id="countdown-celebrate">
+            <span class="countdown-celebrate__text" id="countdown-celebrate-text">Happy Birthday, Issy ✨</span>
+          </div>
+        </div>
+
+        <div class="panel-divider" aria-hidden="true"></div>
+
+        <!-- Planned Progress -->
+        <div class="progress-block">
+          <div class="progress-block__meta">
+            <span class="progress-block__count" id="progress-count">0 / 31 days planned</span>
+            <span class="progress-block__detail" id="progress-detail">Tap any open date to add a suggestion</span>
+          </div>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Days planned in January"
+            aria-valuemin="0"
+            aria-valuemax="31"
+            aria-valuenow="0"
+            id="progress-track"
+          >
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <!-- Calendar Section -->
+    <section class="calendar-section" aria-labelledby="calendar-heading">
+      <div class="calendar-toolbar">
+        <div>
+          <h2 class="section-heading" id="calendar-heading">The Calendar</h2>
+          <p class="section-caption">January 1 – 31, 2027 &middot; Tap any day to open</p>
+        </div>
+
+        <!-- Legend -->
+        <ul class="legend" aria-label="Calendar day states">
+          <li class="legend__item">
+            <span class="legend__dot legend__dot--locked"></span>
+            <span>Locked 🔒</span>
+          </li>
+          <li class="legend__item">
+            <span class="legend__dot legend__dot--birthday"></span>
+            <span>Birthday 👑</span>
+          </li>
+          <li class="legend__item">
+            <span class="legend__dot legend__dot--saved"></span>
+            <span>Suggestion ✨</span>
+          </li>
+          <li class="legend__item">
+            <span class="legend__dot legend__dot--lived"></span>
+            <span>Lived ♥</span>
+          </li>
+          <li class="legend__item">
+            <span class="legend__dot legend__dot--open"></span>
+            <span>Open</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 7-Column Calendar Card -->
+      <div class="glass-card calendar-frame">
+        <div class="weekdays-row" aria-hidden="true">
+          <span>Sun</span>
+          <span>Mon</span>
+          <span>Tue</span>
+          <span>Wed</span>
+          <span>Thu</span>
+          <span>Fri</span>
+          <span>Sat</span>
+        </div>
+
+        <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="January 2027 calendar">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Live-Editable Personal Message Card -->
+    <section class="closing-section" aria-labelledby="personal-message-title">
+      <article class="glass-card closing-card" id="personal-message-card">
+        <div class="closing-card__badge">
+          <span id="personal-message-eyebrow">A Note For You</span>
+          <span aria-hidden="true">✦</span>
+        </div>
+        <h2 class="closing-card__title" id="personal-message-title">Message for my beautiful Issy</h2>
+        <p class="closing-card__body" id="personal-message-body"></p>
+
+        <!-- Saved Reply Display (shown when Issy has written back) -->
+        <div class="letter-reply-display hidden" id="letter-reply-display">
+          <span class="letter-reply-display__label">Issy's note back ♥</span>
+          <p class="letter-reply-display__text" id="letter-reply-text"></p>
+        </div>
+
+        <!-- Subtle Heart & Reply Interaction Bar -->
+        <div class="letter-actions">
+          <button type="button" class="heart-pill" id="letter-heart-btn" aria-label="Send Mike a heart">
+            <span class="heart-pill__icon" aria-hidden="true">♥</span>
+            <span id="letter-heart-label">Send a heart</span>
+            <span class="heart-pill__count hidden" id="letter-heart-count">0</span>
+          </button>
+
+          <button type="button" class="btn-ghost" id="letter-reply-toggle-btn" aria-expanded="false" aria-controls="letter-reply-form">
+            <span id="letter-reply-toggle-label">Leave Mike a note</span>
+          </button>
+
+          <button type="button" class="admin-exit-btn hidden" id="edit-letter-inline-btn">
+            Edit Letter (Mike)
+          </button>
+        </div>
+
+        <!-- Expandable Low-Friction Reply Form -->
+        <form class="letter-reply-form hidden" id="letter-reply-form" novalidate>
+          <label class="form-label" for="letter-reply-input">Write anything back to sweet Mike</label>
+          <textarea
+            id="letter-reply-input"
+            class="editorial-textarea"
+            rows="3"
+            maxlength="1200"
+            placeholder="Whatever is on your heart right now..."
+          ></textarea>
+          <div class="modal-actions">
+            <button type="button" class="btn-subtle" id="letter-reply-cancel-btn">Cancel</button>
+            <button type="submit" class="btn-primary" id="letter-reply-save-btn">Send Note ♥</button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="site-footer">
+      <p class="site-footer__note">Crafted with love for January 2027</p>
+      <div class="site-footer__meta">
+        <span class="sync-pill hidden" id="sync-status-pill" aria-live="polite"></span>
+        <button type="button" class="admin-exit-btn hidden" id="open-admin-btn">Host Admin</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Day Detail Modal -->
+  <div
+    class="modal-backdrop hidden"
+    id="day-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-date-title"
+  >
+    <div class="modal-sheet glass-card" id="day-modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+
+      <div class="modal-header">
+        <div class="modal-header__left">
+          <span class="status-badge" id="modal-status-badge">Open Day</span>
+          <h2 class="modal-date" id="modal-date-title">Friday, January 1</h2>
+        </div>
+        <button type="button" class="icon-close" id="modal-close-btn" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Birthday Flourish (visible only on Jan 22) -->
+      <div class="birthday-banner hidden" id="modal-birthday-banner">
+        <div class="birthday-banner__icon" aria-hidden="true">👑</div>
+        <div class="birthday-banner__content">
+          <p class="birthday-banner__kicker">January 22 &middot; Issy's Birthday</p>
+          <p class="birthday-banner__lead">The centerpiece of the entire month.</p>
+        </div>
+      </div>
+
+      <!-- Locked Host Reveal Card (visible when day is locked) -->
+      <div class="host-card hidden" id="modal-host-card">
+        <div class="host-card__eyebrow">
+          <span id="modal-host-eyebrow">Planned for You</span>
+          <span class="host-card__lock" aria-hidden="true">🔒</span>
+        </div>
+        <h3 class="host-card__title" id="modal-host-title"></h3>
+        <p class="host-card__note hidden" id="modal-host-note"></p>
+      </div>
+
+      <!-- Completed Day Keepsake Card (visible when marked Lived ♥) -->
+      <div class="memory-stamp-card hidden" id="modal-memory-card">
+        <div class="memory-stamp-card__eyebrow">
+          <span>Day Lived &middot; Memory Kept</span>
+          <span aria-hidden="true">♥</span>
+        </div>
+        <p class="memory-stamp-card__recap hidden" id="modal-memory-recap"></p>
+        <img class="memory-stamp-card__photo hidden" id="modal-memory-photo" alt="Day memory photo" />
+      </div>
+
+      <!-- Host-Only Quick Edit Bar (ONLY visible when Mike is signed into ?admin=true) -->
+      <div class="host-inline-editor hidden" id="host-inline-editor">
+        <div class="host-inline-editor__head">
+          <span class="host-inline-editor__tag">Mike's Controls</span>
+          <div class="host-inline-toggles">
+            <label class="admin-toggle">
+              <input type="checkbox" id="inline-lock-checkbox" />
+              <span>Lock day</span>
+            </label>
+            <label class="admin-toggle admin-toggle--rose">
+              <input type="checkbox" id="inline-done-checkbox" />
+              <span>Lived ♥</span>
+            </label>
+          </div>
+        </div>
+        <input
+          type="text"
+          id="inline-host-title"
+          class="admin-row__input"
+          maxlength="200"
+          placeholder="Locked by Mike's Brain"
+        />
+        <textarea
+          id="inline-host-note"
+          class="admin-row__input"
+          rows="2"
+          maxlength="2000"
+          placeholder="Personalized plan or message for this day (optional)..."
+        ></textarea>
+        <textarea
+          id="inline-memory-recap"
+          class="admin-row__input"
+          rows="2"
+          maxlength="1000"
+          placeholder="Memory recap after the day happens (shown when marked Lived ♥)..."
+        ></textarea>
+        <div class="inline-photo-row">
+          <input
+            type="file"
+            id="inline-memory-file"
+            class="admin-row__input admin-file-input"
+            accept="image/*"
+          />
+          <input
+            type="text"
+            id="inline-memory-photo-url"
+            class="admin-row__input"
+            placeholder="Or memory photo URL (optional)"
+          />
+        </div>
+        <div class="host-inline-editor__actions">
+          <button type="button" class="btn-mini" id="inline-host-save-btn">Save Mike's Plan</button>
+        </div>
+      </div>
+
+      <!-- Interactive Form (Her Suggestion OR Optional Reaction on Locked Day) -->
+      <form class="modal-form" id="day-form" novalidate>
+        <label class="form-label" for="suggestion-input" id="suggestion-label">
+          What do you want to do this day?
+        </label>
+
+        <!-- Quick-Pick Suggestion Chips -->
+        <div class="chips-wrap" id="quick-chips" role="group" aria-label="Quick suggestion ideas">
+          <!-- Populated dynamically based on open vs locked state -->
+        </div>
+
+        <div class="textarea-wrap">
+          <textarea
+            id="suggestion-input"
+            class="editorial-textarea"
+            rows="4"
+            maxlength="500"
+            placeholder="Write a suggestion—big adventure, cozy night in, or a tiny craving..."
+          ></textarea>
+          <div class="textarea-footer">
+            <span class="saved-timestamp" id="modal-updated-at"></span>
+            <span class="char-counter" id="char-counter">0 / 500</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-subtle hidden" id="clear-suggestion-btn">
+            Clear
+          </button>
+          <button type="submit" class="btn-primary" id="save-suggestion-btn">
+            <span class="btn-primary__label" id="save-btn-label">Save Suggestion</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Gallery Modal (Divided into Memories, Sammy, and Private Mike 18+) -->
+  <div
+    class="modal-backdrop hidden"
+    id="memories-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="memories-modal-title"
+  >
+    <div class="modal-sheet modal-sheet--wide glass-card" id="memories-modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+
+      <div class="modal-header">
+        <div class="modal-header__left">
+          <span class="status-badge status-badge--saved">Our Collection ✦</span>
+          <h2 class="modal-date" id="memories-modal-title">Pictures &amp; Videos</h2>
+        </div>
+        <button type="button" class="icon-close" id="memories-close-btn" aria-label="Close gallery">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Segmented Gallery Tabs (Strictly Separated) -->
+      <div class="gallery-tabs" role="tablist" aria-label="Gallery sections">
+        <button type="button" class="gallery-tab is-active" data-gallery-tab="memories" role="tab" aria-selected="true">
+          Memories
+        </button>
+        <button type="button" class="gallery-tab" data-gallery-tab="sammy" role="tab" aria-selected="false">
+          Sammy
+        </button>
+        <button type="button" class="gallery-tab gallery-tab--private" data-gallery-tab="mike" role="tab" aria-selected="false">
+          Mike <span class="badge-18">18+</span>
+        </button>
+      </div>
+
+      <!-- Privacy Passcode Veil for Mike's 18+ Section (auto-locks on tab change / modal close) -->
+      <div class="privacy-veil hidden" id="mike-privacy-veil">
+        <div class="privacy-veil__icon" aria-hidden="true">🔒</div>
+        <h3 class="privacy-veil__title">Mike's Private Space (18+)</h3>
+        <p class="privacy-veil__desc">
+          Protected with a secret 4-digit passcode and strictly separated from Sammy &amp; Memories. Auto-locks the moment you switch tabs or close.
+        </p>
+        <form class="privacy-pin-form" id="mike-pin-form" novalidate>
+          <input
+            type="password"
+            inputmode="numeric"
+            autocomplete="off"
+            id="mike-pin-input"
+            class="editorial-input privacy-pin-input"
+            placeholder="••••"
+            maxlength="8"
+            aria-label="Private space passcode"
+            required
+          />
+          <p class="form-error hidden" id="mike-pin-error" role="alert">Incorrect passcode.</p>
+          <button type="submit" class="btn-primary" id="reveal-mike-btn">
+            Unlock Private Space
+          </button>
+        </form>
+      </div>
+
+      <div class="memories-grid" id="memories-grid">
+        <!-- Populated dynamically by app.js -->
+      </div>
+
+      <!-- Clean romantic empty state for Issy (zero technical instructions) -->
+      <div class="memories-empty hidden" id="memories-empty">
+        <div class="memories-empty__icon" aria-hidden="true">✦</div>
+        <h3 class="memories-empty__title" id="memories-empty-title">More moments coming soon</h3>
+        <p class="memories-empty__desc" id="memories-empty-desc">
+          Sweet Mike is still gathering photos and videos for this section ✨
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Full-Screen Photo / Video Viewing -->
+  <div
+    class="lightbox-backdrop hidden"
+    id="lightbox-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Media viewer"
+  >
+    <button type="button" class="icon-close lightbox-close" id="lightbox-close-btn" aria-label="Close media viewer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+    </button>
+
+    <button type="button" class="lightbox-nav lightbox-nav--prev" id="lightbox-prev-btn" aria-label="Previous item">
+      &#8249;
+    </button>
+
+    <figure class="lightbox-stage">
+      <div class="lightbox-media-host" id="lightbox-media-host"></div>
+      <figcaption class="lightbox-caption">
+        <span class="lightbox-caption__date" id="lightbox-date"></span>
+        <p class="lightbox-caption__text" id="lightbox-text"></p>
+      </figcaption>
+    </figure>
+
+    <button type="button" class="lightbox-nav lightbox-nav--next" id="lightbox-next-btn" aria-label="Next item">
+      &#8250;
+    </button>
+  </div>
+
+  <!-- Admin PIN Gate Modal -->
+  <div
+    class="modal-backdrop hidden"
+    id="pin-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pin-modal-title"
+  >
+    <div class="modal-sheet modal-sheet--compact glass-card" id="pin-modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div class="modal-header__left">
+          <span class="status-badge status-badge--locked">Host Access</span>
+          <h2 class="modal-date" id="pin-modal-title">Enter Admin PIN</h2>
+        </div>
+        <button type="button" class="icon-close" id="pin-close-btn" aria-label="Close PIN prompt">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="pin-form" class="modal-form" novalidate>
+        <label class="form-label" for="pin-input">Enter your host PIN to manage days, edit your message, and upload songs or media.</label>
+        <input
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          id="pin-input"
+          class="editorial-input"
+          placeholder="••••"
+          maxlength="12"
+          required
+        />
+        <p class="form-error hidden" id="pin-error" role="alert">Incorrect PIN. Please try again.</p>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary btn-primary--full">Unlock Host View</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Modal (Mike Only) -->
+  <div
+    class="modal-backdrop hidden"
+    id="admin-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="admin-modal-title"
+  >
+    <div class="modal-sheet modal-sheet--wide glass-card" id="admin-modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+
+      <div class="modal-header">
+        <div class="modal-header__left">
+          <span class="status-badge status-badge--locked">Mike's Control Room</span>
+          <h2 class="modal-date" id="admin-modal-title">January Planning Overview</h2>
+        </div>
+        <button type="button" class="icon-close" id="admin-close-btn" aria-label="Close host dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Storage / Sync Bar -->
+      <div class="admin-status-bar">
+        <span class="admin-storage-indicator" id="admin-storage-indicator">Mode: Local Preview</span>
+        <div class="admin-status-actions">
+          <button type="button" class="btn-mini" id="admin-sync-defaults-btn">Sync Locked Config</button>
+          <button type="button" class="btn-mini btn-mini--danger" id="admin-exit-mode-btn">Exit Admin</button>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" class="admin-tab is-active" data-filter="suggestions" role="tab" aria-selected="true">
+          Suggestions (<span id="count-suggestions">0</span>)
+        </button>
+        <button type="button" class="admin-tab" data-filter="locked" role="tab" aria-selected="false">
+          Locked (<span id="count-locked">0</span>)
+        </button>
+        <button type="button" class="admin-tab" data-filter="open" role="tab" aria-selected="false">
+          Open (<span id="count-open">0</span>)
+        </button>
+        <button type="button" class="admin-tab" data-filter="all" role="tab" aria-selected="false">
+          All (31)
+        </button>
+        <button type="button" class="admin-tab" data-filter="message" role="tab" aria-selected="false">
+          Her Message ✦
+        </button>
+        <button type="button" class="admin-tab" data-filter="media" role="tab" aria-selected="false">
+          Media &amp; Songs
+        </button>
+      </div>
+
+      <!-- Scrollable Day Management List -->
+      <div class="admin-list" id="admin-list">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <!-- Live Editable Personal Message Panel -->
+      <form class="admin-message-editor hidden" id="admin-message-form" novalidate>
+        <p class="admin-message-hint">
+          Update the personal message card below the calendar anytime—saves directly to Supabase (or localStorage in preview mode).
+        </p>
+
+        <label class="form-label" for="admin-msg-eyebrow">Small label above title</label>
+        <input
+          type="text"
+          id="admin-msg-eyebrow"
+          class="admin-row__input"
+          maxlength="80"
+          placeholder="A Note For You"
+        />
+
+        <label class="form-label" for="admin-msg-title">Message heading</label>
+        <input
+          type="text"
+          id="admin-msg-title"
+          class="admin-row__input"
+          maxlength="140"
+          placeholder="Message for my beautiful Issy"
+        />
+
+        <label class="form-label" for="admin-msg-body">Message for Issy</label>
+        <textarea
+          id="admin-msg-body"
+          class="editorial-textarea"
+          rows="7"
+          maxlength="3500"
+          placeholder="Write your message for Issy here..."
+        ></textarea>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary" id="admin-msg-save-btn">Save Personal Message</button>
+        </div>
+
+        <!-- Read-only view of Issy's heart count & reply to your letter -->
+        <div class="admin-letter-feedback hidden" id="admin-letter-feedback">
+          <div class="admin-letter-feedback__head">
+            <span>Issy's Response to Your Letter</span>
+            <span id="admin-letter-hearts">♥ 0</span>
+          </div>
+          <p class="admin-letter-feedback__text" id="admin-letter-reply-text"></p>
+        </div>
+      </form>
+
+      <!-- Mike-Only Media & Songs Uploader / Manager -->
+      <div class="admin-media-panel hidden" id="admin-media-panel">
+        <p class="admin-message-hint">
+          Only you can see this uploader. Pick a downloaded song, photo, or video (or paste a screenshot with <code>Ctrl+V</code>, or paste a direct file URL) and choose where it goes.
+        </p>
+
+        <form class="admin-upload-form" id="admin-media-form" novalidate>
+          <div class="admin-upload-grid">
+            <div>
+              <label class="form-label" for="admin-media-category">Section</label>
+              <select id="admin-media-category" class="admin-row__input">
+                <option value="memories">Gallery — Memories</option>
+                <option value="sammy">Gallery — Sammy</option>
+                <option value="mike">Gallery — Mike (18+)</option>
+                <option value="music">Soundtrack — Songs (MP3/M4A)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label" for="admin-media-title">Title / Caption</label>
+              <input
+                type="text"
+                id="admin-media-title"
+                class="admin-row__input"
+                maxlength="160"
+                placeholder="Song title or photo caption"
+              />
+            </div>
+          </div>
+
+          <div class="admin-upload-grid">
+            <div>
+              <label class="form-label" for="admin-media-subtitle">Artist or Date (optional)</label>
+              <input
+                type="text"
+                id="admin-media-subtitle"
+                class="admin-row__input"
+                maxlength="100"
+                placeholder="e.g. Artist name or Dec 2026"
+              />
+            </div>
+
+            <div>
+              <label class="form-label" for="admin-media-file">Upload Downloaded File</label>
+              <input
+                type="file"
+                id="admin-media-file"
+                class="admin-row__input admin-file-input"
+                accept="image/*,video/*,audio/*"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label" for="admin-media-url">Or Paste Direct URL / Cloudflare R2 / Google Drive Video Link (optional)</label>
+            <input
+              type="text"
+              id="admin-media-url"
+              class="admin-row__input"
+              placeholder="e.g. https://...mp4 or https://drive.google.com/file/d/.../view"
+            />
+          </div>
+
+          <div class="admin-paste-hint" id="admin-paste-status">
+            Tip: You can also press <code>Ctrl+V</code> here to paste an image directly from your clipboard.
+          </div>
+
+          <div class="modal-actions">
+            <button type="submit" class="btn-primary" id="admin-media-submit-btn">Add to Section</button>
+          </div>
+        </form>
+
+        <div class="admin-media-list" id="admin-media-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Supabase JS v2 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
