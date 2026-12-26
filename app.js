@@ -119,6 +119,9 @@ const state = {
   currentTrackIndex: 0,
   isPlaying: false,
   isSeeking: false,
+  autoplayAttempted: false,
+  awaitingInteractionForAudio: false,
+  userPausedMusic: false,
 
   // Gallery & Lightbox state
   activeGalleryTab: "memories", // "memories" | "sammy" | "mike"
@@ -1049,9 +1052,56 @@ function initMusicPlayer() {
   dom.musicSeekBar.disabled = false;
 
   if (!dom.bgAudio.src || state.currentTrackIndex >= songs.length) {
-    loadTrack(0, false);
+    // Prioritize "Feliz Navidad" as the opening Christmas track if present
+    const featuredIdx = songs.findIndex((s) =>
+      /feliz\s*navidad/i.test(`${s.title || ""} ${s.artist || ""}`)
+    );
+    loadTrack(featuredIdx >= 0 ? featuredIdx : 0, false);
   } else {
     renderTracklist();
+  }
+
+  if (!state.autoplayAttempted && !state.userPausedMusic) {
+    state.autoplayAttempted = true;
+    attemptAutoplay();
+  }
+}
+
+async function attemptAutoplay() {
+  const songs = getAllSongs();
+  if (songs.length === 0 || state.isPlaying || state.userPausedMusic) return;
+
+  try {
+    await dom.bgAudio.play();
+    state.isPlaying = true;
+    state.awaitingInteractionForAudio = false;
+    dom.musicToggleBtn.classList.remove("is-waiting-autoplay");
+    syncMusicUI();
+  } catch (err) {
+    // Mobile/desktop browsers may block sound until the very first user tap
+    state.awaitingInteractionForAudio = true;
+    dom.musicToggleBtn.classList.add("is-waiting-autoplay");
+    dom.musicPillLabel.textContent = "Tap to play ♫";
+
+    const unlockOnce = async () => {
+      ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+        document.removeEventListener(evt, unlockOnce, true);
+      });
+      if (state.isPlaying || state.userPausedMusic) return;
+      state.awaitingInteractionForAudio = false;
+      dom.musicToggleBtn.classList.remove("is-waiting-autoplay");
+      try {
+        await dom.bgAudio.play();
+        state.isPlaying = true;
+        syncMusicUI();
+      } catch (retryErr) {
+        dom.musicPillLabel.textContent = "Music";
+      }
+    };
+
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+      document.addEventListener(evt, unlockOnce, { capture: true, passive: true });
+    });
   }
 }
 
@@ -1120,6 +1170,9 @@ function renderTracklist() {
 async function playAudio() {
   const songs = getAllSongs();
   if (songs.length === 0) return;
+  state.userPausedMusic = false;
+  state.awaitingInteractionForAudio = false;
+  dom.musicToggleBtn.classList.remove("is-waiting-autoplay");
   try {
     await dom.bgAudio.play();
     state.isPlaying = true;
@@ -1131,6 +1184,9 @@ async function playAudio() {
 }
 
 function pauseAudio() {
+  state.userPausedMusic = true;
+  state.awaitingInteractionForAudio = false;
+  dom.musicToggleBtn.classList.remove("is-waiting-autoplay");
   dom.bgAudio.pause();
   state.isPlaying = false;
   syncMusicUI();

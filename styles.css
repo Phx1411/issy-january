@@ -222,6 +222,12 @@ code {
   box-shadow: 0 0 18px rgba(212, 175, 55, 0.16);
 }
 
+.utility-pill.is-waiting-autoplay {
+  border-color: var(--gold-border);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.24);
+  animation: birthdayPulse 2.8s ease-in-out infinite;
+}
+
 .utility-pill__icon {
   color: var(--rose);
   font-size: 0.88rem;
