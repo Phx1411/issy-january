@@ -159,6 +159,90 @@ code {
   z-index: 2;
 }
 
+/* Floating Inside-Joke Phrases & Mini Sammy Stickers */
+.ambient-float-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.float-item {
+  position: absolute;
+  top: -90px;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: floatFall var(--fall-dur, 16s) linear forwards;
+}
+
+.float-item__inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: floatSway var(--sway-dur, 5.5s) ease-in-out infinite alternate;
+}
+
+.float-phrase {
+  max-width: 195px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(24, 17, 22, 0.72);
+  border: 1px solid rgba(232, 180, 188, 0.26);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(246, 239, 241, 0.9);
+  font-family: var(--font-sans);
+  font-size: 0.73rem;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  letter-spacing: 0.015em;
+  white-space: normal;
+}
+
+.float-phrase--romantic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.84rem;
+  color: #f9e7b2;
+  border-color: rgba(212, 175, 55, 0.34);
+  background: rgba(34, 21, 27, 0.74);
+}
+
+.float-sticker {
+  width: var(--sticker-size, 52px);
+  height: var(--sticker-size, 52px);
+  border-radius: 50%;
+  padding: 2.5px;
+  background: linear-gradient(135deg, rgba(255, 245, 247, 0.92), rgba(232, 180, 188, 0.85));
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.44),
+    0 0 14px rgba(232, 180, 188, 0.22);
+  overflow: hidden;
+}
+
+.float-sticker img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.float-sticker--paw {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  background: rgba(34, 22, 28, 0.8);
+  border: 1.5px solid rgba(232, 180, 188, 0.45);
+  color: var(--rose);
+}
+
 /* ==========================================================================
    Layout Shell & Glass Surfaces
    ========================================================================== */
@@ -2368,6 +2452,32 @@ code {
   100% { transform: scale(1); }
 }
 
+@keyframes floatFall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--max-opacity, 0.82);
+  }
+  84% {
+    opacity: var(--max-opacity, 0.82);
+  }
+  100% {
+    transform: translate3d(0, 114vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes floatSway {
+  0% {
+    transform: translate3d(calc(var(--sway-x, 18px) * -1), 0, 0) rotate(var(--rot-a, -5deg));
+  }
+  100% {
+    transform: translate3d(var(--sway-x, 18px), 0, 0) rotate(var(--rot-b, 5deg));
+  }
+}
+
 /* ==========================================================================
    Responsive Enhancements (Tablet & Desktop)
    ========================================================================== */
@@ -2453,7 +2563,8 @@ code {
     transition-duration: 0.01ms !important;
   }
 
-  .snow-canvas {
+  .snow-canvas,
+  .ambient-float-layer {
     display: none;
   }
 }

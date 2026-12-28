@@ -98,6 +98,42 @@ const QUICK_CHIPS_LOCKED = [
   "Love this ❤️",
 ];
 
+/**
+ * Inside-joke & romantic phrases that drift gently down alongside the snowfall.
+ */
+const FLOATING_PHRASES = [
+  "yas yas yas",
+  "nonononono",
+  "You are Always Eating",
+  "Why is your phone never charged?",
+  "You are always trying to see me naked",
+  "please babe please no",
+  "Im so sorry babe Im so so sorry",
+  "I need you so much babe",
+  "Ensueño",
+  "Ayúdame!",
+  "Porfavor!",
+  "babe",
+  "Gorgeous",
+  "Sweet Mike",
+  "cope",
+  "ragebait",
+];
+
+const ROMANTIC_STYLE_PHRASES = new Set([
+  "Ensueño",
+  "Gorgeous",
+  "Sweet Mike",
+  "babe",
+  "I need you so much babe",
+]);
+
+/**
+ * Optional extra Sammy sticker image paths/URLs (in addition to all photos
+ * already uploaded in Gallery -> Sammy, which become falling stickers automatically!).
+ */
+const SAMMY_STICKERS_CONFIG = [];
+
 /* ==========================================================================
    2. APPLICATION STATE & STORAGE LAYER
    ========================================================================== */
@@ -498,6 +534,7 @@ function getTotalGalleryCount() {
 
 const dom = {
   snowCanvas: document.getElementById("snow-canvas"),
+  ambientFloatLayer: document.getElementById("ambient-float-layer"),
 
   appTitle: document.getElementById("app-title"),
   heroSubtitle: document.getElementById("hero-subtitle"),
@@ -743,6 +780,156 @@ function initSnowfall() {
       animId = null;
     } else if (!document.hidden && !animId) {
       step();
+    }
+  });
+}
+
+/* ==========================================================================
+   4B. FLOATING INSIDE-JOKE PHRASES & MINI SAMMY STICKERS
+   ========================================================================== */
+
+function getSammyStickerSources() {
+  const gallerySammyPhotos = getGalleryItemsByCategory("sammy")
+    .filter((item) => item.type === "image" && item.src)
+    .map((item) => item.src);
+  return [...SAMMY_STICKERS_CONFIG, ...gallerySammyPhotos];
+}
+
+function initAmbientDrift() {
+  const container = dom.ambientFloatLayer;
+  if (!container) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  let phraseBag = [];
+  let stickerBag = [];
+  let timerId = null;
+
+  function pickNextPhrase() {
+    if (phraseBag.length === 0) {
+      phraseBag = [...FLOATING_PHRASES];
+      for (let i = phraseBag.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [phraseBag[i], phraseBag[j]] = [phraseBag[j], phraseBag[i]];
+      }
+    }
+    return phraseBag.pop();
+  }
+
+  function pickNextSammySticker() {
+    const sources = getSammyStickerSources();
+    if (sources.length === 0) return null;
+    if (stickerBag.length === 0) {
+      stickerBag = [...sources];
+      for (let i = stickerBag.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [stickerBag[i], stickerBag[j]] = [stickerBag[j], stickerBag[i]];
+      }
+    }
+    return stickerBag.pop();
+  }
+
+  function spawnDriftItem(forceType = null) {
+    if (document.hidden) return;
+    const isMobile = window.innerWidth < 640;
+    const maxActive = isMobile ? 6 : 10;
+    if (container.childElementCount >= maxActive) return;
+
+    const sammySources = getSammyStickerSources();
+    const shouldBeSticker =
+      forceType === "sticker"
+        ? true
+        : forceType === "phrase"
+        ? false
+        : sammySources.length > 0
+        ? Math.random() < 0.36
+        : Math.random() < 0.16;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "float-item";
+
+    const inner = document.createElement("div");
+    inner.className = "float-item__inner";
+
+    if (shouldBeSticker) {
+      const src = pickNextSammySticker();
+      const sticker = document.createElement("div");
+      if (src) {
+        sticker.className = "float-sticker";
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        sticker.appendChild(img);
+      } else {
+        sticker.className = "float-sticker float-sticker--paw";
+        sticker.textContent = "🐾";
+      }
+      const sizePx = isMobile
+        ? 44 + Math.round(Math.random() * 10)
+        : 50 + Math.round(Math.random() * 14);
+      sticker.style.setProperty("--sticker-size", `${sizePx}px`);
+      inner.appendChild(sticker);
+    } else {
+      const text = pickNextPhrase();
+      const pill = document.createElement("span");
+      pill.className = `float-phrase${
+        ROMANTIC_STYLE_PHRASES.has(text) ? " float-phrase--romantic" : ""
+      }`;
+      pill.textContent = text;
+      inner.appendChild(pill);
+    }
+
+    // Random horizontal lane (avoid clipping right edge on phones)
+    const minLeft = 4;
+    const maxLeft = isMobile ? 62 : 84;
+    const leftPct = minLeft + Math.random() * (maxLeft - minLeft);
+
+    const fallDuration = (isMobile ? 13.5 : 15.5) + Math.random() * 7.5;
+    const swayDuration = 3.8 + Math.random() * 3.2;
+    const swayX = 12 + Math.random() * 20;
+    const rotA = (-7 + Math.random() * 5).toFixed(1);
+    const rotB = (2 + Math.random() * 6).toFixed(1);
+    const maxOpacity = shouldBeSticker
+      ? (0.76 + Math.random() * 0.16).toFixed(2)
+      : (0.68 + Math.random() * 0.18).toFixed(2);
+
+    wrapper.style.left = `${leftPct.toFixed(1)}%`;
+    wrapper.style.setProperty("--fall-dur", `${fallDuration.toFixed(1)}s`);
+    wrapper.style.setProperty("--sway-dur", `${swayDuration.toFixed(1)}s`);
+    wrapper.style.setProperty("--sway-x", `${swayX.toFixed(0)}px`);
+    wrapper.style.setProperty("--rot-a", `${rotA}deg`);
+    wrapper.style.setProperty("--rot-b", `${rotB}deg`);
+    wrapper.style.setProperty("--max-opacity", maxOpacity);
+
+    wrapper.appendChild(inner);
+    wrapper.addEventListener("animationend", () => wrapper.remove());
+    container.appendChild(wrapper);
+  }
+
+  function scheduleNext() {
+    const isMobile = window.innerWidth < 640;
+    const delayMs = (isMobile ? 2600 : 1900) + Math.random() * 1800;
+    timerId = window.setTimeout(() => {
+      spawnDriftItem();
+      scheduleNext();
+    }, delayMs);
+  }
+
+  // Gentle staggered opening wave so she sees phrases + Sammy almost right away
+  window.setTimeout(() => spawnDriftItem("phrase"), 500);
+  window.setTimeout(() => spawnDriftItem("sticker"), 1600);
+  window.setTimeout(() => spawnDriftItem("phrase"), 2900);
+  scheduleNext();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && timerId) {
+      window.clearTimeout(timerId);
+      timerId = null;
+    } else if (!document.hidden && !timerId) {
+      scheduleNext();
     }
   });
 }
@@ -2596,6 +2783,7 @@ async function boot() {
   renderPersonalMessage();
   initMusicPlayer();
   updateGalleryBadge();
+  initAmbientDrift();
   initAdminTrigger();
 }
 
